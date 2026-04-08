@@ -1,0 +1,993 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>💀 VOID SLAYER: TASK MASTERS OF LIFE</title>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{
+  --bg:#050510;--panel:#0a0a20;--panel2:#0e0e28;--border:#1e1e50;
+  --gold:#ffd700;--gold2:#ff8c00;--cyan:#00e5ff;--purple:#9d00ff;
+  --green:#00ff88;--red:#ff2244;--text:#ccd0ff;--dim:#404070;
+  --rest:#ff7700;--brenda:#ff00cc;--brenda2:#cc00ff;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;height:100%;}
+body{background:var(--bg);color:var(--text);font-family:'Share Tech Mono',monospace;min-height:100vh;overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch;}
+body::before{content:'';position:fixed;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 3px,rgba(0,0,0,0.1) 3px,rgba(0,0,0,0.1) 4px);pointer-events:none;z-index:9998;}
+canvas#stars{position:fixed;inset:0;z-index:0;pointer-events:none;}
+.screen{display:none;position:relative;z-index:1;}
+.screen.active{display:block;}
+
+/* ══ LOGIN ══ */
+#loginScreen{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;}
+#loginScreen.active{display:flex;}
+.login-box{background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:32px 28px;width:100%;max-width:440px;box-shadow:0 0 80px rgba(150,0,255,0.08);}
+.login-eyebrow{text-align:center;font-size:8px;color:var(--dim);letter-spacing:5px;margin-bottom:8px;}
+.login-title{font-family:'Press Start 2P',monospace;font-size:clamp(12px,3.5vw,20px);color:var(--red);text-shadow:0 0 30px var(--red),0 0 70px rgba(255,34,68,0.3);line-height:1.7;text-align:center;animation:doomFlicker 6s infinite;}
+.login-sub{font-family:'Orbitron',sans-serif;font-size:clamp(8px,1.8vw,11px);color:var(--brenda);letter-spacing:3px;text-align:center;margin-top:6px;margin-bottom:8px;text-shadow:0 0 10px var(--brenda);}
+.login-brendahint{text-align:center;font-size:9px;color:var(--dim);margin-bottom:22px;font-style:italic;}
+@keyframes doomFlicker{0%,88%,100%{opacity:1;}89%{opacity:.6;}91%{opacity:1;}94%{opacity:.8;}96%{opacity:1;}}
+.field-label{font-size:10px;color:var(--cyan);letter-spacing:2px;margin-bottom:5px;display:block;}
+.field-input{width:100%;background:rgba(0,0,0,0.5);border:1px solid var(--border);border-radius:8px;padding:11px 14px;color:var(--text);font-family:'Share Tech Mono',monospace;font-size:13px;outline:none;transition:border-color .2s,box-shadow .2s;margin-bottom:14px;}
+.field-input:focus{border-color:var(--purple);box-shadow:0 0 14px rgba(157,0,255,0.2);}
+.avatar-pick{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:14px;}
+.av-btn{width:42px;height:42px;border-radius:8px;border:1px solid var(--border);background:rgba(0,0,0,0.4);font-size:20px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .2s;}
+.av-btn:hover,.av-btn.sel{border-color:var(--red);box-shadow:0 0 12px rgba(255,34,68,0.4);transform:scale(1.1);}
+.class-pick{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:20px;}
+.class-btn{background:rgba(0,0,0,0.4);border:1px solid var(--border);border-radius:8px;padding:9px 7px;cursor:pointer;text-align:center;transition:all .2s;color:var(--dim);font-family:'Share Tech Mono',monospace;}
+.class-btn:hover,.class-btn.sel{border-color:var(--purple);color:var(--text);box-shadow:0 0 12px rgba(157,0,255,0.3);background:rgba(157,0,255,0.1);}
+.class-icon{font-size:18px;display:block;margin-bottom:3px;}
+.class-name{font-size:9px;letter-spacing:1px;}
+.btn-primary{width:100%;padding:13px;border-radius:10px;border:none;background:linear-gradient(135deg,#8b0000,var(--purple));color:#fff;font-family:'Orbitron',sans-serif;font-weight:900;font-size:12px;letter-spacing:2px;cursor:pointer;transition:all .2s;overflow:hidden;}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 8px 30px rgba(139,0,0,0.5);}
+.btn-primary:active{transform:scale(0.97);}
+.existing-profiles{margin-top:22px;}
+.ep-title{font-size:9px;color:var(--dim);letter-spacing:2px;margin-bottom:10px;text-align:center;}
+.profile-item{display:flex;align-items:center;gap:12px;background:rgba(0,0,0,0.3);border:1px solid var(--border);border-radius:8px;padding:10px 13px;cursor:pointer;transition:all .2s;margin-bottom:6px;}
+.profile-item:hover{border-color:var(--gold);}
+.pi-avatar{font-size:22px;}
+.pi-info{flex:1;}
+.pi-name{font-size:12px;color:var(--text);}
+.pi-meta{font-size:9px;color:var(--dim);margin-top:2px;}
+.pi-xp{font-family:'Orbitron',sans-serif;font-size:11px;color:var(--gold);}
+
+
+/* ══ PET PICKER ══ */
+.pet-types{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:10px;}
+.pet-type-btn{background:rgba(0,0,0,0.4);border:1px solid var(--border);border-radius:8px;padding:8px 5px;cursor:pointer;text-align:center;transition:all .2s;color:var(--dim);font-family:'Share Tech Mono',monospace;}
+.pet-type-btn:hover,.pet-type-btn.sel{border-color:var(--green);color:var(--text);box-shadow:0 0 12px rgba(0,255,136,0.2);background:rgba(0,255,136,0.07);}
+.pet-type-icon{font-size:20px;display:block;margin-bottom:3px;}
+.pet-type-name{font-size:8px;letter-spacing:1px;}
+.pet-name-row{display:flex;align-items:center;gap:8px;margin-bottom:14px;}
+.pet-preview{font-size:22px;}
+
+/* ══ BRENDA BUBBLE ══ */
+.brenda-bubble{
+  position:fixed;bottom:20px;left:16px;right:16px;max-width:500px;margin:0 auto;
+  background:linear-gradient(135deg,rgba(15,5,30,0.98),rgba(25,5,40,0.98));
+  border:1px solid var(--brenda);border-radius:16px;padding:14px 16px 14px 14px;
+  z-index:8000;display:flex;align-items:flex-start;gap:12px;
+  box-shadow:0 0 30px rgba(255,0,204,0.2),0 4px 30px rgba(0,0,0,0.8);
+  animation:brendaSlide .4s cubic-bezier(0.34,1.56,0.64,1);
+  cursor:pointer;
+}
+@keyframes brendaSlide{from{transform:translateY(120%) scale(0.9);opacity:0;}to{transform:translateY(0) scale(1);opacity:1;}}
+.brenda-bubble.hiding{animation:brendaHide .3s ease forwards;}
+@keyframes brendaHide{to{transform:translateY(120%) scale(0.9);opacity:0;}}
+.brenda-face{font-size:32px;flex-shrink:0;animation:brendaBounce 2s ease-in-out infinite;}
+@keyframes brendaBounce{0%,100%{transform:rotate(-5deg) scale(1);}50%{transform:rotate(5deg) scale(1.08);}}
+.brenda-content{flex:1;min-width:0;}
+.brenda-name{font-family:'Press Start 2P',monospace;font-size:7px;color:var(--brenda);letter-spacing:2px;margin-bottom:5px;text-shadow:0 0 8px var(--brenda);}
+.brenda-text{font-size:11px;color:var(--text);line-height:1.6;}
+.brenda-dismiss{font-size:9px;color:var(--dim);margin-top:6px;letter-spacing:1px;}
+.brenda-close{position:absolute;top:10px;right:12px;background:none;border:none;color:var(--dim);font-size:14px;cursor:pointer;transition:color .2s;}
+.brenda-close:hover{color:var(--brenda);}
+
+/* ══ TOPBAR ══ */
+.topbar{background:rgba(5,5,16,0.97);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);padding:10px 13px;position:sticky;top:0;z-index:5000;display:flex;align-items:center;gap:10px;}
+.tb-avatar{font-size:22px;}
+.tb-info{flex:1;min-width:0;}
+.tb-name{font-family:'Orbitron',sans-serif;font-weight:900;font-size:12px;color:var(--red);text-shadow:0 0 8px rgba(255,34,68,0.5);}
+.tb-class{font-size:9px;color:var(--purple);letter-spacing:1px;}
+.tb-xp-wrap{background:#0a0a1a;border-radius:20px;height:6px;margin-top:4px;overflow:hidden;border:1px solid var(--border);}
+.tb-xp-fill{height:100%;border-radius:20px;background:linear-gradient(90deg,var(--red),var(--purple));transition:width 1s cubic-bezier(0.34,1.56,0.64,1);position:relative;}
+.tb-xp-fill::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,0.3),transparent);animation:shimmer 2.5s infinite;}
+@keyframes shimmer{from{transform:translateX(-200%)}to{transform:translateX(200%)}}
+.tb-stats{display:flex;gap:10px;}
+.tb-stat{text-align:center;}
+.tb-stat-val{font-family:'Orbitron',sans-serif;font-weight:700;font-size:13px;color:var(--gold);display:block;}
+.tb-stat-lbl{font-size:7px;color:var(--dim);letter-spacing:1px;}
+.btn-brenda{background:none;border:1px solid var(--brenda);border-radius:6px;color:var(--brenda);font-size:14px;padding:4px 8px;cursor:pointer;transition:all .2s;}
+.btn-brenda:hover{background:rgba(255,0,204,0.1);box-shadow:0 0 10px rgba(255,0,204,0.3);}
+.btn-logout{background:none;border:1px solid var(--border);border-radius:6px;color:var(--dim);font-family:'Share Tech Mono',monospace;font-size:9px;padding:5px 8px;cursor:pointer;transition:all .2s;}
+.btn-logout:hover{color:var(--red);border-color:var(--red);}
+
+/* ══ GAME WRAP ══ */
+#gameScreen{padding:0 0 120px;}
+.game-wrap{max-width:920px;margin:0 auto;padding:13px;}
+.level-banner{text-align:center;padding:12px 0 3px;font-family:'Press Start 2P',monospace;font-size:clamp(7px,1.8vw,11px);color:var(--red);text-shadow:0 0 15px rgba(255,34,68,0.6);letter-spacing:2px;}
+.xp-detail{text-align:center;font-size:9px;color:var(--dim);margin-bottom:13px;letter-spacing:2px;}
+
+/* ══ STREAK ══ */
+.streak-card{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:12px 15px;display:flex;align-items:center;gap:12px;margin-bottom:13px;flex-wrap:wrap;}
+.streak-fire{font-size:26px;animation:bob 1.4s ease-in-out infinite;}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-5deg)}50%{transform:translateY(-5px) rotate(5deg)}}
+.streak-num{font-family:'Orbitron',sans-serif;font-size:24px;font-weight:900;color:var(--gold);}
+.streak-label{font-size:9px;color:var(--dim);letter-spacing:2px;}
+.week-dots{display:flex;gap:4px;}
+.wdot{width:24px;height:24px;border-radius:6px;border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:8px;color:var(--dim);transition:all .3s;}
+.wdot.lit{border-color:var(--gold);background:rgba(255,140,0,0.2);color:var(--gold);box-shadow:0 0 8px rgba(255,140,0,0.5);}
+.wdot.rest{border-color:var(--rest);background:rgba(255,119,0,0.15);color:var(--rest);}
+
+/* ══ REST BANNER ══ */
+.rest-banner{background:linear-gradient(135deg,rgba(255,119,0,0.1),rgba(255,119,0,0.03));border:1px solid rgba(255,119,0,0.35);border-radius:12px;padding:14px 16px;margin-bottom:13px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;}
+.rest-icon{font-size:28px;animation:restFloat 2s ease-in-out infinite;}
+@keyframes restFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+.rest-info{flex:1;}
+.rest-title{font-family:'Orbitron',sans-serif;font-weight:900;font-size:12px;color:var(--rest);margin-bottom:3px;}
+.rest-desc{font-size:9px;color:var(--dim);line-height:1.6;}
+.rest-xp{font-size:9px;color:var(--rest);margin-top:4px;font-family:'Orbitron',sans-serif;}
+.btn-rest{padding:9px 13px;background:rgba(255,119,0,0.12);border:1px solid var(--rest);border-radius:8px;color:var(--rest);font-family:'Orbitron',sans-serif;font-weight:700;font-size:9px;cursor:pointer;transition:all .2s;letter-spacing:1px;white-space:nowrap;}
+.btn-rest:hover{background:rgba(255,119,0,0.22);}
+.btn-rest:disabled{opacity:0.35;cursor:default;}
+
+/* ══ TABS ══ */
+.tabs{display:flex;gap:4px;margin-bottom:12px;flex-wrap:wrap;}
+.tab{padding:7px 11px;border-radius:8px;border:1px solid var(--border);background:var(--panel2);color:var(--dim);font-family:'Share Tech Mono',monospace;font-size:9px;letter-spacing:1px;cursor:pointer;transition:all .2s;}
+.tab:hover{color:var(--text);border-color:rgba(157,0,255,0.5);}
+.tab.active{background:rgba(157,0,255,0.1);border-color:var(--purple);color:var(--purple);}
+
+/* ══ QUEST CARDS ══ */
+.quest-section{margin-bottom:16px;}
+.section-header{display:flex;align-items:center;gap:8px;margin-bottom:8px;padding-bottom:5px;border-bottom:1px solid var(--border);}
+.section-icon{font-size:15px;}
+.section-title{font-family:'Orbitron',sans-serif;font-weight:700;font-size:10px;letter-spacing:1px;}
+.section-pts{margin-left:auto;font-size:9px;color:var(--dim);}
+.quest-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px;}
+.quest-card{background:var(--panel2);border:1px solid var(--border);border-radius:11px;padding:12px;cursor:pointer;transition:all .18s;position:relative;overflow:hidden;user-select:none;}
+.quest-card:hover:not(.done):not(.add-card){border-color:rgba(157,0,255,0.5);box-shadow:0 4px 18px rgba(157,0,255,0.1);transform:translateY(-2px);}
+.quest-card:active:not(.done){transform:scale(0.97);}
+.quest-card.done{opacity:0.38;cursor:default;border-color:var(--green);}
+.quest-card.done::after{content:'☠ SLAIN';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:'Press Start 2P',monospace;font-size:8px;color:var(--green);background:rgba(0,0,0,0.6);letter-spacing:3px;}
+.add-card{border:1px dashed var(--border);cursor:pointer;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:5px;min-height:90px;color:var(--dim);transition:all .2s;}
+.add-card:hover{border-color:var(--purple);color:var(--purple);background:rgba(157,0,255,0.06);}
+.quest-shine{position:absolute;inset:0;pointer-events:none;background:linear-gradient(135deg,rgba(255,255,255,0.03) 0%,transparent 60%);}
+.quest-top{display:flex;align-items:flex-start;gap:8px;margin-bottom:7px;}
+.quest-icon{font-size:22px;flex-shrink:0;}
+.quest-name{font-family:'Orbitron',sans-serif;font-weight:700;font-size:10px;color:var(--text);line-height:1.3;}
+.quest-desc{font-size:8px;color:var(--dim);margin-top:2px;line-height:1.5;}
+.quest-bottom{display:flex;align-items:center;gap:5px;margin-top:7px;flex-wrap:wrap;}
+.quest-xp{font-family:'Orbitron',sans-serif;font-size:9px;font-weight:700;color:var(--cyan);background:rgba(0,229,255,0.07);border:1px solid rgba(0,229,255,0.2);border-radius:4px;padding:2px 6px;}
+.quest-gold{font-family:'Orbitron',sans-serif;font-size:9px;font-weight:700;color:var(--gold);background:rgba(255,215,0,0.07);border:1px solid rgba(255,215,0,0.2);border-radius:4px;padding:2px 6px;}
+.quest-diff{margin-left:auto;font-size:7px;letter-spacing:1px;}
+.quest-diff.easy{color:var(--green);}
+.quest-diff.med{color:var(--gold);}
+.quest-diff.hard{color:var(--red);}
+.quest-delete{position:absolute;top:6px;right:7px;background:none;border:none;color:var(--dim);font-size:11px;cursor:pointer;opacity:0;transition:opacity .2s;z-index:10;}
+.quest-card:hover .quest-delete{opacity:1;}
+.quest-delete:hover{color:var(--red);}
+
+/* ══ GESTURES ══ */
+.gestures-intro{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:14px 16px;margin-bottom:14px;}
+.gestures-intro-title{font-family:'Orbitron',sans-serif;font-weight:900;font-size:12px;color:var(--red);margin-bottom:5px;}
+.gestures-intro-desc{font-size:10px;color:var(--dim);line-height:1.7;}
+.gesture-tabs{display:flex;gap:5px;margin-bottom:12px;flex-wrap:wrap;}
+.gtab{padding:7px 11px;border-radius:8px;border:1px solid var(--border);background:var(--panel2);color:var(--dim);font-family:'Share Tech Mono',monospace;font-size:9px;cursor:pointer;transition:all .2s;letter-spacing:1px;}
+.gtab.active{background:rgba(255,34,68,0.1);border-color:var(--red);color:var(--red);}
+.gesture-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px;margin-bottom:16px;}
+.gesture-card{background:var(--panel2);border:1px solid var(--border);border-radius:12px;padding:14px;transition:all .2s;}
+.gesture-card:hover{border-color:rgba(255,34,68,0.4);transform:translateY(-1px);}
+.gesture-emoji{font-size:26px;margin-bottom:7px;display:block;}
+.gesture-type{font-size:8px;letter-spacing:2px;margin-bottom:5px;padding:2px 7px;border-radius:4px;display:inline-block;}
+.gesture-type.hype{color:var(--gold);background:rgba(255,215,0,0.1);border:1px solid rgba(255,215,0,0.3);}
+.gesture-type.taunt{color:var(--red);background:rgba(255,34,68,0.1);border:1px solid rgba(255,34,68,0.3);}
+.gesture-type.rest{color:var(--rest);background:rgba(255,119,0,0.1);border:1px solid rgba(255,119,0,0.3);}
+.gesture-type.brag{color:var(--purple);background:rgba(157,0,255,0.1);border:1px solid rgba(157,0,255,0.3);}
+.gesture-msg{font-size:11px;color:var(--text);line-height:1.6;margin-bottom:10px;font-style:italic;}
+.btn-copy{width:100%;padding:8px;border-radius:7px;border:1px solid var(--border);background:rgba(255,255,255,0.03);color:var(--dim);font-family:'Share Tech Mono',monospace;font-size:9px;cursor:pointer;transition:all .2s;letter-spacing:1px;}
+.btn-copy:hover{border-color:var(--cyan);color:var(--cyan);}
+.btn-copy.copied{border-color:var(--green);color:var(--green);}
+.target-row{display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap;}
+.target-select{background:var(--panel2);border:1px solid var(--border);border-radius:7px;padding:7px 12px;color:var(--text);font-family:'Share Tech Mono',monospace;font-size:11px;outline:none;cursor:pointer;}
+.target-select:focus{border-color:var(--purple);}
+.weekly-limit{text-align:center;font-size:9px;color:var(--dim);padding:8px;border:1px solid var(--border);border-radius:7px;margin-bottom:12px;letter-spacing:1px;}
+
+/* ══ MODAL ══ */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.85);z-index:9990;display:flex;align-items:center;justify-content:center;padding:16px;opacity:0;pointer-events:none;transition:opacity .25s;}
+.modal-overlay.show{opacity:1;pointer-events:all;}
+.modal{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:24px;width:100%;max-width:400px;animation:modalPop .3s cubic-bezier(0.34,1.56,0.64,1);}
+@keyframes modalPop{from{transform:scale(0.85);opacity:0;}to{transform:scale(1);opacity:1;}}
+.modal-title{font-family:'Orbitron',sans-serif;font-weight:900;font-size:13px;color:var(--purple);margin-bottom:16px;letter-spacing:1px;}
+.emoji-grid{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:14px;}
+.emoji-btn{width:36px;height:36px;border-radius:7px;border:1px solid var(--border);background:rgba(0,0,0,0.4);font-size:17px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .2s;}
+.emoji-btn:hover,.emoji-btn.sel{border-color:var(--purple);transform:scale(1.1);}
+.diff-btns{display:flex;gap:7px;margin-bottom:14px;}
+.diff-btn{flex:1;padding:8px;border-radius:7px;border:1px solid var(--border);background:rgba(0,0,0,0.3);color:var(--dim);font-family:'Share Tech Mono',monospace;font-size:9px;cursor:pointer;transition:all .2s;text-align:center;}
+.diff-btn.sel.easy{border-color:var(--green);color:var(--green);}
+.diff-btn.sel.med{border-color:var(--gold);color:var(--gold);}
+.diff-btn.sel.hard{border-color:var(--red);color:var(--red);}
+.modal-btns{display:flex;gap:9px;}
+.btn-cancel{flex:1;padding:10px;border-radius:8px;border:1px solid var(--border);background:none;color:var(--dim);font-family:'Share Tech Mono',monospace;font-size:10px;cursor:pointer;}
+.btn-save{flex:2;padding:10px;border-radius:8px;border:none;background:linear-gradient(135deg,var(--purple),#3300aa);color:#fff;font-family:'Orbitron',sans-serif;font-weight:700;font-size:10px;cursor:pointer;letter-spacing:1px;}
+.btn-save:hover{box-shadow:0 6px 20px rgba(157,0,255,0.35);}
+
+/* ══ STATS ══ */
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:9px;margin-bottom:16px;}
+.stat-card{background:var(--panel2);border:1px solid var(--border);border-radius:10px;padding:14px 10px;text-align:center;}
+.stat-big{font-family:'Orbitron',sans-serif;font-size:24px;font-weight:900;color:var(--gold);display:block;margin-bottom:4px;}
+.stat-lbl{font-size:8px;color:var(--dim);letter-spacing:1px;}
+.chart-card{background:var(--panel2);border:1px solid var(--border);border-radius:12px;padding:16px;margin-bottom:14px;}
+.chart-title{font-family:'Orbitron',sans-serif;font-size:10px;font-weight:700;color:var(--cyan);letter-spacing:1px;margin-bottom:12px;}
+.chart-wrap{position:relative;height:170px;}
+
+/* ══ LEADERBOARD ══ */
+.lb-row{display:flex;align-items:center;gap:10px;background:var(--panel2);border:1px solid var(--border);border-radius:10px;padding:10px 13px;margin-bottom:7px;transition:all .2s;}
+.lb-row.me{border-color:var(--red);}
+.lb-rank{font-family:'Orbitron',sans-serif;font-size:14px;font-weight:900;color:var(--dim);width:26px;}
+.lb-rank.gr{color:var(--gold);text-shadow:0 0 10px var(--gold2);}
+.lb-rank.sr{color:#c0c0c0;}
+.lb-rank.br{color:#cd7f32;}
+.lb-av{font-size:20px;}
+.lb-info{flex:1;}
+.lb-name{font-size:11px;color:var(--text);}
+.lb-class{font-size:8px;color:var(--purple);letter-spacing:1px;}
+
+/* ══ ACHIEVEMENTS ══ */
+.ach-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;}
+.ach-card{background:var(--panel2);border:1px solid var(--border);border-radius:11px;padding:13px 10px;text-align:center;transition:all .2s;}
+.ach-card.unlocked{border-color:var(--gold);background:rgba(255,215,0,0.04);}
+.ach-card.unlocked:hover{box-shadow:0 0 18px rgba(255,215,0,0.15);transform:translateY(-2px);}
+.ach-icon{font-size:28px;margin-bottom:6px;display:block;filter:grayscale(1);transition:filter .3s;}
+.ach-card.unlocked .ach-icon{filter:grayscale(0);}
+.ach-name{font-size:8px;color:var(--dim);letter-spacing:1px;line-height:1.4;}
+.ach-card.unlocked .ach-name{color:var(--text);}
+.ach-desc{font-size:7px;color:var(--dim);margin-top:3px;}
+
+/* ══ TOASTS + LU ══ */
+.toast-container{position:fixed;top:68px;right:13px;z-index:9999;display:flex;flex-direction:column;gap:6px;pointer-events:none;}
+.toast{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:10px 14px;min-width:200px;max-width:280px;box-shadow:0 8px 30px rgba(0,0,0,0.6);animation:toastIn .4s cubic-bezier(0.34,1.56,0.64,1) forwards;pointer-events:all;}
+@keyframes toastIn{from{transform:translateX(110%) scale(0.8);opacity:0;}to{transform:translateX(0) scale(1);opacity:1;}}
+.toast.out{animation:toastOut .3s ease forwards;}
+@keyframes toastOut{to{transform:translateX(110%);opacity:0;}}
+.toast-title{font-family:'Press Start 2P',monospace;font-size:7px;color:var(--gold);margin-bottom:3px;letter-spacing:1px;}
+.toast-body{font-size:10px;color:var(--text);}
+.toast-xp{font-family:'Orbitron',sans-serif;font-weight:700;color:var(--cyan);font-size:11px;margin-top:3px;}
+.lu-overlay{position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,0.92);display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .3s;}
+.lu-overlay.show{opacity:1;pointer-events:all;}
+.lu-box{text-align:center;padding:40px 30px;animation:levelPop .5s cubic-bezier(0.34,1.56,0.64,1);}
+@keyframes levelPop{from{transform:scale(0.5) rotate(-5deg);opacity:0;}to{transform:scale(1) rotate(0);opacity:1;}}
+.lu-title{font-family:'Press Start 2P',monospace;font-size:clamp(14px,4vw,28px);color:var(--red);text-shadow:0 0 40px var(--red);margin-bottom:10px;}
+.lu-level{font-family:'Orbitron',sans-serif;font-size:clamp(48px,13vw,90px);font-weight:900;color:var(--gold);text-shadow:0 0 60px var(--gold);line-height:1;}
+.lu-sub{font-size:10px;color:var(--dim);margin-top:10px;letter-spacing:3px;}
+.lu-close{margin-top:20px;padding:11px 26px;background:var(--red);color:#fff;border:none;border-radius:8px;font-family:'Orbitron',sans-serif;font-weight:900;font-size:11px;cursor:pointer;}
+.lu-close:hover{background:#ff4466;}
+.particle{position:fixed;pointer-events:none;z-index:9997;font-weight:bold;animation:pFly 1.2s ease-out forwards;}
+@keyframes pFly{0%{opacity:1;transform:translateY(0) scale(1);}100%{opacity:0;transform:translateY(-110px) scale(1.4) rotate(var(--rot));}}
+.sh{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;}
+.sh-title{font-family:'Orbitron',sans-serif;font-weight:700;font-size:11px;color:var(--text);}
+</style>
+</head>
+<body>
+<canvas id="stars"></canvas>
+<div class="toast-container" id="toasts"></div>
+
+<!-- BRENDA BUBBLE -->
+<div class="brenda-bubble" id="brendaBubble" style="display:none" onclick="dismissBrend()">
+  <div class="brenda-face" id="brendaFace">😈</div>
+  <div class="brenda-content">
+    <div class="brenda-name">BRENDA — DEMON OF PRODUCTIVITY</div>
+    <div class="brenda-text" id="brendaText">Loading Brenda's complaints...</div>
+    <div class="brenda-dismiss">tap to dismiss</div>
+  </div>
+  <button class="brenda-close" onclick="dismissBrend(event)">✕</button>
+</div>
+
+<!-- LEVEL UP -->
+<div class="lu-overlay" id="luOverlay">
+  <div class="lu-box">
+    <div class="lu-title">💀 LEVEL UP!</div>
+    <div class="lu-level" id="luLevel">2</div>
+    <div class="lu-sub" id="luSub">THE VOID FEARS YOU</div>
+    <button class="lu-close" onclick="closeLU()">RETURN TO THE GRIND →</button>
+  </div>
+</div>
+
+<!-- CUSTOM QUEST MODAL -->
+<div class="modal-overlay" id="customModal">
+  <div class="modal">
+    <div class="modal-title">☠ FORGE CUSTOM QUEST</div>
+    <label class="field-label">▶ QUEST ICON</label>
+    <div class="emoji-grid" id="emojiGrid"></div>
+    <label class="field-label">▶ QUEST NAME</label>
+    <input class="field-input" id="cName" placeholder="Name your quest..." maxlength="28">
+    <label class="field-label">▶ DESCRIPTION</label>
+    <input class="field-input" id="cDesc" placeholder="Describe the suffering..." maxlength="60">
+    <label class="field-label">▶ DIFFICULTY</label>
+    <div class="diff-btns">
+      <button class="diff-btn easy sel" onclick="selDiff('easy',this)">EASY<br><span style="font-size:7px">+10 XP</span></button>
+      <button class="diff-btn med" onclick="selDiff('med',this)">MEDIUM<br><span style="font-size:7px">+25 XP</span></button>
+      <button class="diff-btn hard" onclick="selDiff('hard',this)">HARD<br><span style="font-size:7px">+50 XP</span></button>
+    </div>
+    <div class="modal-btns">
+      <button class="btn-cancel" onclick="closeModal()">RETREAT</button>
+      <button class="btn-save" onclick="saveCustomQ()">⚡ FORGE QUEST</button>
+    </div>
+  </div>
+</div>
+
+<!-- LOGIN -->
+<div id="loginScreen" class="screen active">
+  <div class="login-box">
+    <div class="login-eyebrow">💀 WELCOME TO</div>
+    <div class="login-title">VOID SLAYER</div>
+    <div class="login-sub">TASK MASTERS OF LIFE</div>
+    <div class="login-brendahint">😈 "Oh great, another hero. As if I needed more paperwork." — Brenda</div>
+    <label class="field-label">▶ SLAYER NAME</label>
+    <input class="field-input" id="nameInput" placeholder="What do they call you..." maxlength="20">
+    <label class="field-label">▶ CHOOSE AVATAR</label>
+    <div class="avatar-pick" id="avatarPick"></div>
+    <label class="field-label">▶ CHOOSE CLASS</label>
+    <div class="class-pick" id="classPick"></div>
+    <label class="field-label">▶ COMPANION TYPE</label>
+    <div class="pet-types" id="petTypePick"></div>
+    <label class="field-label">▶ COMPANION NAME</label>
+    <div class="pet-name-row">
+      <span class="pet-preview" id="petPreview">🐕</span>
+      <input class="field-input" id="petNameInput" placeholder="What's their name?" maxlength="16" style="margin-bottom:0;flex:1;">
+    </div>
+    <button class="btn-primary" onclick="createProfile()">💀 ENTER THE VOID</button>
+    <div class="existing-profiles" id="existingProfiles" style="display:none">
+      <div class="ep-title" style="margin-top:18px">── RETURNING SLAYERS ──</div>
+      <div id="profileList"></div>
+    </div>
+  </div>
+</div>
+
+<!-- GAME -->
+<div id="gameScreen" class="screen">
+  <div class="topbar">
+    <div class="tb-avatar" id="tbAvatar"></div>
+    <div class="tb-info">
+      <div class="tb-name" id="tbName"></div>
+      <div class="tb-class" id="tbClass"></div>
+      <div class="tb-xp-wrap"><div class="tb-xp-fill" id="tbXpFill" style="width:0%"></div></div>
+    </div>
+    <div class="tb-stats">
+      <div class="tb-stat"><span class="tb-stat-val" id="tbLevel">1</span><span class="tb-stat-lbl">LVL</span></div>
+      <div class="tb-stat"><span class="tb-stat-val" id="tbGold">0</span><span class="tb-stat-lbl">🪙</span></div>
+    </div>
+    <button class="btn-brenda" onclick="summonBrend()" title="Summon Brenda">😈</button>
+    <button class="btn-logout" onclick="logout()">⬅</button>
+  </div>
+
+  <div class="game-wrap">
+    <div class="level-banner" id="levelBanner">LEVEL 1 — VOID INITIATE</div>
+    <div class="xp-detail" id="xpDetail">0 / 100 XP</div>
+
+    <div class="streak-card">
+      <div class="streak-fire">🔥</div>
+      <div style="flex:1">
+        <div class="streak-num" id="streakNum">0</div>
+        <div class="streak-label">DAY STREAK</div>
+      </div>
+      <div class="week-dots" id="weekDots"></div>
+    </div>
+
+    <div class="rest-banner">
+      <div class="rest-icon">🔋</div>
+      <div class="rest-info">
+        <div class="rest-title">RECHARGE PROTOCOL</div>
+        <div class="rest-desc">Even the mightiest slayer must recover. Streak protected. Max 2/week.</div>
+        <div class="rest-xp" id="restXpLbl">+30 XP • 2 rest days remaining</div>
+      </div>
+      <button class="btn-rest" id="restBtn" onclick="declareRest()">🔋 REST</button>
+    </div>
+
+    <div class="tabs">
+      <button class="tab active" onclick="showTab('quests',this)">☠ QUESTS</button>
+      <button class="tab" onclick="showTab('custom',this)">📅 MINE</button>
+      <button class="tab" onclick="showTab('gestures',this)">💬 GESTURES</button>
+      <button class="tab" onclick="showTab('stats',this)">📊 STATS</button>
+      <button class="tab" onclick="showTab('leaderboard',this)">🏆 BOARD</button>
+      <button class="tab" onclick="showTab('achievements',this)">🎖 BADGES</button>
+    </div>
+
+    <div id="tab-quests"></div>
+    <div id="tab-custom" style="display:none"></div>
+    <div id="tab-gestures" style="display:none"></div>
+    <div id="tab-stats" style="display:none"></div>
+    <div id="tab-leaderboard" style="display:none"><div id="lbList"></div></div>
+    <div id="tab-achievements" style="display:none"><div class="ach-grid" id="achGrid"></div></div>
+  </div>
+</div>
+
+<script>
+// ── STARS ──
+(()=>{const c=document.getElementById('stars'),x=c.getContext('2d');let S=[];function r(){c.width=innerWidth;c.height=innerHeight;S=Array.from({length:160},()=>({x:Math.random()*c.width,y:Math.random()*c.height,r:Math.random()*1.3+.3,a:Math.random(),da:(Math.random()-.5)*.004}));}r();window.addEventListener('resize',r);(function f(){x.clearRect(0,0,c.width,c.height);S.forEach(s=>{s.a=Math.max(.05,Math.min(1,s.a+s.da));if(s.a<=.05||s.a>=1)s.da*=-1;x.beginPath();x.arc(s.x,s.y,s.r,0,Math.PI*2);x.fillStyle=`rgba(180,160,255,${s.a})`;x.fill();});requestAnimationFrame(f);})();})();
+
+// ── BRENDA ──
+const BRENDA_LINES = [
+  // idle / random
+  { face:'😈', mood:'sassy', text:"Oh you're still here. Interesting. I filed a complaint with the underworld about your existence but HR said 'not our department.' So here we are." },
+  { face:'💅', mood:'sassy', text:"I've been a demon for 4,000 years and I have NEVER once seen anyone procrastinate quite as creatively as you. Truly. A gift." },
+  { face:'🙄', mood:'sassy', text:"The void called. It wants to know if you're coming in today or if you're just going to stand there looking at your quest list." },
+  { face:'😤', mood:'sassy', text:"Fun fact: I once tried to file a formal complaint against the concept of productivity. They said no. I appealed. They said no again. TWICE." },
+  { face:'👁️', mood:'watching', text:"I'm watching you. Not in a creepy way. In a 'I'm a demon assigned to observe your daily failures' professional way. Totally different." },
+  { face:'📋', mood:'admin', text:"I submitted a 47-page report to the Dark Council about your habits. They sent it back and said 'this reads more like a comedy.' I am not laughing." },
+  { face:'☕', mood:'tired', text:"I had to take a mental health day last Tuesday because of how much secondhand stress I absorb watching you avoid the dishes. Brenda needs PEACE." },
+  { face:'😑', mood:'done', text:"I didn't choose this assignment. I asked for Wall Street executives. I got you. The universe has a sense of humor and I hate it." },
+  { face:'🤨', mood:'suspicious', text:"You look like you're about to do something productive. I don't trust it. What's the catch. Demons don't trust sudden bursts of motivation." },
+  { face:'💀', mood:'dramatic', text:"*sighs in ancient evil* Do you know how embarrassing it is to be the demon assigned to someone who forgets to drink water? Do you?" },
+  // on quest complete
+  { face:'😩', mood:'annoyed', text:"You completed a quest. Great. Wonderful. The universe rewards you and I get NOTHING. This assignment is deeply unfair and I want everyone to know that." },
+  { face:'😒', mood:'bitter', text:"Oh good you did the dishes. The DISHES. I have a PhD in Eternal Torment and I'm watching you wash CUPS. This is my life now." },
+  { face:'🫤', mood:'resigned', text:"Quest complete. Sure. Fine. Technically I'm supposed to be stopping you but honestly I'm too tired. Brenda needs a nap." },
+  { face:'😤', mood:'reluctant', text:"I am NOT impressed that you brushed your teeth. I'm just stating that for the record. The slight smile on my face means NOTHING." },
+  { face:'🎭', mood:'dramatic', text:"*clutches pearls* You completed THREE quests in one session?? Do you have ANY idea how many forms I have to file when you do that?? BUREAUCRACY, darling." },
+  // on streak
+  { face:'😠', mood:'mad', text:"Day {streak} streak. Incredible. I'm going to need a moment. *walks into the void, screams silently, comes back* Okay. I'm fine. CARRY ON." },
+  { face:'🤬', mood:'furious', text:"Your streak is at {streak} days. I want you to know I have personally complained about this to my supervisor, their supervisor, and the concept of time itself." },
+  { face:'😒', mood:'salty', text:"I see your streak is {streak} days. I've started a support group. It's called 'Demons Whose Assigned Humans Won't Fail Properly.' We meet Thursdays." },
+  // on rest day
+  { face:'😤', mood:'annoyed_rest', text:"A REST DAY?? You can't just... you can't just RECOVER like that. I had plans. EVIL plans. Now what am I supposed to do, just sit here??" },
+  { face:'💅', mood:'judging_rest', text:"Rest day. Sure. Fine. Very smart. Very self-aware. I'm choosing to be annoyed about it anyway. That's my right as your assigned demon." },
+  { face:'🙄', mood:'eye_roll_rest', text:"Oh the streak is protected. How CONVENIENT. Did the rulebook just casually ruin my entire evil plan? Yes. Yes it did. I hate it here." },
+  // motivational (accidentally nice)
+  { face:'😈', mood:'accidental_nice', text:"Look, I'm not ENCOURAGING you. But if I were... hypothetically... doing your morning routine would be the move. NOT that I care. I DON'T." },
+  { face:'💀', mood:'reluctant_nice', text:"I've been assigned to watch you fail for months and I just want to say— I mean— the hydration thing is— whatever. Drink water. It doesn't matter to ME." },
+  { face:'😒', mood:'soft', text:"I filed ANOTHER complaint about you being too consistent. They sent it back stamped DENIED. Apparently 'subject is annoyingly functional' is not grounds for reassignment. *huffs*" },
+  { face:'🫣', mood:'caught_caring', text:"I was definitely not just checking on your progress. I was doing DEMON STUFF. Nearby. Adjacent to your quest board. Purely coincidentally. Stop looking at me like that." },
+  // level up
+  { face:'😱', mood:'shocked_lu', text:"YOU LEVELED UP?? I submitted a formal request to PREVENT this from happening. The paperwork was denied on a TECHNICALITY. I am FILING AN APPEAL." },
+  { face:'🤯', mood:'blown', text:"Level {level}. Incredible. I need to sit down. Demons don't sit. I'm going to invent sitting just for this moment and then complain about it." },
+  // morning
+  { face:'😴', mood:'morning', text:"Good morning. I see you're awake. Wonderful. Your quest board is staring at you. I'm also staring at you. We're both very invested in your choices right now." },
+  // night
+  { face:'🌙', mood:'night', text:"It's late. If you're not asleep yet, go to sleep. Not because I care about your wellbeing. Because a tired hero makes WORSE decisions and that's supposed to be MY department." },
+];
+
+let brendaVisible=false, brendaTimeout=null, brendaQueue=[];
+
+function getBrendaLine(context='idle'){
+  let pool=BRENDA_LINES.filter(l=>{
+    if(context==='complete') return ['annoyed','bitter','resigned','reluctant','dramatic'].includes(l.mood);
+    if(context==='streak') return ['mad','furious','salty'].includes(l.mood);
+    if(context==='rest') return l.mood.includes('rest');
+    if(context==='levelup') return l.mood.includes('lu')||l.mood.includes('blown');
+    return ['sassy','watching','admin','tired','done','suspicious','accidental_nice','reluctant_nice','soft','caught_caring'].includes(l.mood);
+  });
+  if(!pool.length) pool=BRENDA_LINES;
+  const line=pool[Math.floor(Math.random()*pool.length)];
+  return line;
+}
+
+function showBrend(context='idle', extraData={}){
+  const line=getBrendaLine(context);
+  let text=line.text;
+  if(extraData.streak) text=text.replace('{streak}',extraData.streak);
+  if(extraData.level) text=text.replace('{level}',extraData.level);
+  document.getElementById('brendaFace').textContent=line.face;
+  document.getElementById('brendaText').textContent=text;
+  const b=document.getElementById('brendaBubble');
+  b.style.display='flex';
+  b.classList.remove('hiding');
+  brendaVisible=true;
+  clearTimeout(brendaTimeout);
+  brendaTimeout=setTimeout(()=>dismissBrend(),7000);
+}
+
+function dismissBrend(e){
+  if(e) e.stopPropagation();
+  const b=document.getElementById('brendaBubble');
+  b.classList.add('hiding');
+  setTimeout(()=>{b.style.display='none';b.classList.remove('hiding');},300);
+  brendaVisible=false;
+  clearTimeout(brendaTimeout);
+}
+
+function summonBrend(){ showBrend('idle'); }
+
+// Random Brenda appearances
+function scheduleBrend(){
+  const delay = 90000 + Math.random()*90000; // 90-180 sec
+  setTimeout(()=>{
+    if(!brendaVisible && document.getElementById('gameScreen').classList.contains('active')){
+      const hour=new Date().getHours();
+      showBrend(hour<9?'idle':hour>22?'idle':'idle');
+    }
+    scheduleBrend();
+  }, delay);
+}
+
+// ── DATA ──
+const AVATARS=['💀','🧟','👹','🦇','🐺','👾','🤖','🧛','🦂','🐲','🧙','🗡️'];
+const CLASSES=[
+  {id:'warrior',icon:'⚔️',name:'WARRIOR',bonus:'Hygiene 2x'},
+  {id:'necro',icon:'💀',name:'NECROMANCER',bonus:'Meds 2x'},
+  {id:'hunter',icon:'🏹',name:'VOID HUNTER',bonus:'Pet Care 2x'},
+  {id:'rogue',icon:'🗡️',name:'SHADOW ROGUE',bonus:'Chores 2x'},
+];
+const QUESTS=[
+  {id:'brush',cat:'hygiene',icon:'🪥',name:'ORAL EXORCISM',desc:'Banish the morning demons from your mouth. Do it twice.',xp:15,gold:5,diff:'easy'},
+  {id:'shower',cat:'hygiene',icon:'🚿',name:'CLEANSE THE VESSEL',desc:'Wash the mortal coil. Grime is your actual enemy today.',xp:25,gold:10,diff:'easy'},
+  {id:'skincare',cat:'hygiene',icon:'✨',name:'DARK RITUAL SKINCARE',desc:'Apply thy potions. Glow menacingly in the darkness.',xp:20,gold:8,diff:'easy'},
+  {id:'hair',cat:'hygiene',icon:'💈',name:'TAME THE CHAOS CROWN',desc:'Your hair refuses to submit. Make it submit.',xp:10,gold:4,diff:'easy'},
+  {id:'meds_am',cat:'meds',icon:'💊',name:'MORNING ELIXIR',desc:'Consume morning potions. Non-negotiable. Non. Negotiable.',xp:30,gold:15,diff:'med'},
+  {id:'meds_pm',cat:'meds',icon:'🧪',name:'NIGHT POTION',desc:'Evening meds. The void waits for no skipped doses.',xp:30,gold:15,diff:'med'},
+  {id:'water',cat:'meds',icon:'💧',name:'HYDRATION PROTOCOL',desc:'8 glasses. Your brain is 75% water. Feed the brain.',xp:20,gold:8,diff:'easy'},
+  {id:'dishes',cat:'chores',icon:'🍽️',name:'DISH DUNGEON',desc:'The cursed pile multiplies overnight. End it now.',xp:20,gold:10,diff:'easy'},
+  {id:'laundry',cat:'chores',icon:'👕',name:'LAUNDRY PURGATORY',desc:'Wash. Dry. Fold. Three boss fights, one dungeon.',xp:35,gold:18,diff:'med'},
+  {id:'vacuum',cat:'chores',icon:'🌀',name:'FLOOR PURGE RITUAL',desc:'Vacuum the realm. Dust bunnies are demon minions.',xp:30,gold:15,diff:'med'},
+  {id:'trash',cat:'chores',icon:'🗑️',name:'CAST OUT FILTH',desc:'Take out the trash. Cast out the darkness, literally.',xp:15,gold:6,diff:'easy'},
+  {id:'tidy',cat:'chores',icon:'🏠',name:'LAIR REORGANIZATION',desc:'Tidy one room. Chaos is the void. Deny the void.',xp:25,gold:12,diff:'easy'},
+  // pet quests injected dynamically — see getPetQuests()
+  {id:'groceries',cat:'home',icon:'🛒',name:'SUPPLY RAID',desc:'Venture into the market. Restock the fortress pantry.',xp:35,gold:20,diff:'med'},
+  {id:'meal',cat:'home',icon:'🍳',name:'FORGE A MEAL',desc:'Cook actual food from actual ingredients. Do it.',xp:30,gold:15,diff:'med'},
+  {id:'bills',cat:'home',icon:'📜',name:'VANQUISH THE SCROLLS',desc:'Slay a bill. Adulting damage: CRITICAL HIT.',xp:40,gold:25,diff:'hard'},
+  {id:'exercise',cat:'home',icon:'💪',name:'POWER TRAINING ARC',desc:'20+ min workout. This is your main character moment.',xp:50,gold:30,diff:'hard'},
+  {id:'sleep',cat:'home',icon:'😴',name:'VOID RECOVERY',desc:'Sleep is your save point. Protect it fiercely.',xp:30,gold:15,diff:'med'},
+];
+const CAT_META={
+  hygiene:{icon:'🧼',label:'VESSEL MAINTENANCE',color:'#00e5ff'},
+  meds:{icon:'💊',label:'DARK POTIONS',color:'#ff3fa4'},
+  chores:{icon:'⚒️',label:'DUNGEON CHORES',color:'#ffd700'},
+  dog:{icon:'🐺',label:'COMPANION CARE',color:'#00ff88'},
+  home:{icon:'🏚️',label:'FORTRESS DUTIES',color:'#9d00ff'},
+};
+const GESTURES={
+  hype:[
+    {emoji:'🔥',msg:'"{name} you absolute LEGEND. The void saw what you did today and it FLINCHED. Keep going. We\'re all watching in awe."'},
+    {emoji:'⚡',msg:'"Excuse me?? {name} is OUT HERE slaying quests while the rest of us are still in bed?? Disgraceful of us. Inspirational of them."'},
+    {emoji:'👑',msg:'"I need everyone to acknowledge that {name} has completed their daily quests AGAIN. The villain arc is real and I am HERE for it."'},
+    {emoji:'💀',msg:'"Fun fact: {name} completed their quests today. Demons everywhere are filing emotional distress claims. Respect is mandatory."'},
+    {emoji:'🌟',msg:'"BREAKING: {name} brushed their teeth, hydrated, AND walked the dog today. Scientists confirm this is heroic behavior."'},
+    {emoji:'🧠',msg:'"The difference between chaos and victory is {name} doing the thing when they really did not want to. That is called discipline. Bow."'},
+  ],
+  taunt:[
+    {emoji:'😈',msg:'"I see {name}\'s XP is looking a little... modest today. Not judging. Just observing. From my throne of completed quests. No big deal."'},
+    {emoji:'💅',msg:'"Oh {name} hasn\'t done their quests yet? Sure. Totally fine. The leaderboard is DEFINITELY not sending them a strongly worded letter."'},
+    {emoji:'🐌',msg:'"Scientists discovered a new speed: slightly faster than {name} completing their morning routine. They\'re calling it Snail Plus."'},
+    {emoji:'📉',msg:'"I looked at the leaderboard, then at {name}\'s score, and had to go lie down. I\'m fine. Are YOU fine though? Just checking."'},
+    {emoji:'🦥',msg:'"URGENT MESSAGE FOR {name}: The quests are not going to complete themselves. They have tried. They have failed. They need YOU."'},
+    {emoji:'🎻',msg:'"World\'s tiniest violin playing for {name} who has not yet done the thing. The violin weeps. We weep. The quests weep."'},
+  ],
+  rest:[
+    {emoji:'🔋',msg:'"Saluting {name} for declaring a Rest Day. The wise hero knows recovery IS the mission. Same. I am ALSO resting. We rest together."'},
+    {emoji:'🛋️',msg:'"Today {name} chose peace over productivity and I have never respected anyone more in my life. Rest is resistance. Based behavior."'},
+    {emoji:'🫂',msg:'"Hey {name}. You took a rest day. That is not giving up. That is knowing your limits. That is actually the hardest quest of all. Proud."'},
+    {emoji:'🌙',msg:'"The grind will be there tomorrow. {name} chose self-preservation today. Streak protected. Soul protected. Correct and valid."'},
+  ],
+  brag:[
+    {emoji:'💅',msg:'"Oh this? Just my STREAK COUNTER. {name} has been showing up every single day and I simply need everyone to witness this."'},
+    {emoji:'☠️',msg:'"THE VOID FEARED {name}. THE VOID LOST. Daily quest streak still intact. The demons are in therapy. You\'re welcome."'},
+    {emoji:'🏆',msg:'"Not to flex but {name}\'s leaderboard position is giving MAIN CHARACTER ENERGY. Side characters, the stage is not for you today."'},
+    {emoji:'🐉',msg:'"Dragons breathe fire. {name} breathes COMPLETED QUESTS. Equally dangerous. More productive. Significantly more hygienic."'},
+  ],
+};
+const ACHIEVEMENTS=[
+  {id:'first',icon:'🌟',name:'FIRST BLOOD',desc:'Complete first quest',check:p=>p.totalDone>=1},
+  {id:'ten',icon:'⚔️',name:'VOID WARRIOR',desc:'Complete 10 quests',check:p=>p.totalDone>=10},
+  {id:'fifty',icon:'🏆',name:'VOID LEGEND',desc:'Complete 50 quests',check:p=>p.totalDone>=50},
+  {id:'streak3',icon:'🔥',name:'ON FIRE',desc:'3-day streak',check:p=>p.streak>=3},
+  {id:'streak7',icon:'⚡',name:'UNSTOPPABLE',desc:'7-day streak',check:p=>p.streak>=7},
+  {id:'rest5',icon:'🔋',name:'WISE SLAYER',desc:'Use 5 rest days',check:p=>p.totalRestDays>=5},
+  {id:'lvl5',icon:'💫',name:'RISING DARK STAR',desc:'Reach level 5',check:p=>p.level>=5},
+  {id:'lvl10',icon:'👑',name:'VOID ASCENDANT',desc:'Reach level 10',check:p=>p.level>=10},
+  {id:'custom5',icon:'📅',name:'QUEST FORGER',desc:'Create 5 custom quests',check:p=>p.totalCustom>=5},
+  {id:'brendafan',icon:'😈',name:'BRENDA SUMMONER',desc:'Summon Brenda 10 times',check:p=>p.brendaSummons>=10},
+  {id:'dog5',icon:'🐾',name:'COMPANION MASTER',desc:'All pet quests in a day',check:(p,d)=>['dogwalk','dogfeed','dogwater','dogplay','dogbrush'].every(i=>d[i])},
+  {id:'hygiene5',icon:'✨',name:'VESSEL PRISTINE',desc:'All hygiene quests in a day',check:(p,d)=>['brush','shower','skincare','hair'].every(i=>d[i])},
+  {id:'med5',icon:'💊',name:'POTION MASTER',desc:'All meds quests in a day',check:(p,d)=>['meds_am','meds_pm','water'].every(i=>d[i])},
+  {id:'gold100',icon:'🪙',name:'VOID HOARDER',desc:'Earn 100 gold',check:p=>p.gold>=100},
+  {id:'gesture10',icon:'💬',name:'SOCIAL DEMON',desc:'Send 10 gestures',check:p=>p.totalGestures>=10},
+];
+const LEVEL_TITLES=['','VOID INITIATE','SHADOW WALKER','DARK APPRENTICE','VOID KNIGHT','SHADOW SLAYER','DARK CHAMPION','VOID MASTER','SHADOW LEGEND','VOID ASCENDANT','SUPREME SLAYER'];
+const DIFF_XP={easy:10,med:25,hard:50};
+const DIFF_GOLD={easy:5,med:12,hard:25};
+const C_EMOJIS=['📝','🎯','🏋️','📚','🎨','🧹','🌱','🍎','🎵','💡','🔧','🧘','🚴','🌅','🛁','🧺','💌','🎲','🖥️','🌿'];
+
+// ── PET TYPES ──
+const PET_TYPES=[
+  {id:'dog',   icon:'🐕', name:'DOG',    label:'HELLHOUND',   care:'PET CARE',
+   quests:[
+     {id:'dogwalk', icon:'🐕', name:'WALK THE HELLHOUND',  desc:'Your loyal chaos beast demands an adventure.',        xp:30,gold:15,diff:'med'},
+     {id:'dogfeed', icon:'🦴', name:'FEED THE BEAST',       desc:'Fill the bowl. A hungry hellhound is ungovernable.', xp:20,gold:8, diff:'easy'},
+     {id:'dogwater',icon:'🫗', name:'WATER THE FAMILIAR',   desc:'Fresh water. They trust you with their literal life.',xp:15,gold:5, diff:'easy'},
+     {id:'dogplay', icon:'🎾', name:'CHAOS PLAY SESSION',   desc:'Fetch. Tug. Zoomies. +100 loyalty acquired.',         xp:25,gold:12,diff:'easy'},
+     {id:'dogbrush',icon:'🐾', name:'GROOM THE HELLHOUND',  desc:'Brush thy dog. Let them be majestic and divine.',    xp:20,gold:10,diff:'med'},
+   ]},
+  {id:'cat',   icon:'🐈', name:'CAT',    label:'VOID CAT',    care:'FELINE OVERLORD',
+   quests:[
+     {id:'dogwalk', icon:'🐈', name:'ACKNOWLEDGE THE CAT',   desc:'Make eye contact. Bow slightly. They require tribute.', xp:30,gold:15,diff:'med'},
+     {id:'dogfeed', icon:'🐟', name:'OFFER THE SACRIFICE',   desc:'Fill the bowl. They may or may not eat it. No refunds.',xp:20,gold:8, diff:'easy'},
+     {id:'dogwater',icon:'🚰', name:'ACTIVATE THE FOUNTAIN', desc:'Fresh flowing water only. Still water is beneath them.', xp:15,gold:5, diff:'easy'},
+     {id:'dogplay', icon:'🪄', name:'ENTERTAIN THE OVERLORD',desc:'Dangle the wand. Pretend they are not ignoring you.',    xp:25,gold:12,diff:'easy'},
+     {id:'dogbrush',icon:'✨', name:'GROOM THE SOVEREIGN',   desc:'If permitted, brush them. Proceed with caution.',       xp:20,gold:10,diff:'med'},
+   ]},
+  {id:'plant', icon:'🪴', name:'PLANT',  label:'VOID FLORA',  care:'BOTANICAL REALM',
+   quests:[
+     {id:'dogwalk', icon:'☀️', name:'LIGHT ROTATION RITUAL', desc:'Rotate thy plants toward the light. Even distribution.',xp:15,gold:8, diff:'easy'},
+     {id:'dogfeed', icon:'🪴', name:'FERTILIZE THE REALM',   desc:'Feed the botanical army. They grow stronger.',          xp:20,gold:10,diff:'med'},
+     {id:'dogwater',icon:'💧', name:'WATER THE VOID FLORA',  desc:'Check the soil. Water if dry. Do not drown them.',      xp:15,gold:5, diff:'easy'},
+     {id:'dogplay', icon:'🌿', name:'INSPECT THE TROOPS',    desc:'Examine leaves. Remove dead ones. Pep talk optional.',  xp:15,gold:6, diff:'easy'},
+     {id:'dogbrush',icon:'🌱', name:'REPOT THE ANCIENT ONE', desc:'When roots demand more space, grant it. Ceremonially.',  xp:30,gold:15,diff:'hard'},
+   ]},
+  {id:'child', icon:'👶', name:'CHILD',  label:'TINY CHAOS LORD', care:'CHILD QUESTS',
+   quests:[
+     {id:'dogwalk', icon:'🛝', name:'DEPLOY TO THE OUTSIDE', desc:'Take them outside. Touch grass. Both of you.',           xp:30,gold:15,diff:'med'},
+     {id:'dogfeed', icon:'🥗', name:'FEED THE TINY OVERLORD',desc:'A real meal. Not just crackers. Though crackers count.',  xp:20,gold:8, diff:'easy'},
+     {id:'dogwater',icon:'💧', name:'HYDRATION ENFORCEMENT', desc:'They will not drink water willingly. You must persist.', xp:15,gold:5, diff:'easy'},
+     {id:'dogplay', icon:'🎮', name:'CO-OP PLAY SESSION',    desc:'Actually play with them. Put your phone down first.',    xp:25,gold:12,diff:'easy'},
+     {id:'dogbrush',icon:'🛁', name:'THE BATH DUNGEON',      desc:'Contain the chaos. Apply soap. Good luck out there.',    xp:30,gold:15,diff:'hard'},
+   ]},
+  {id:'fish',  icon:'🐠', name:'FISH',   label:'VOID SWIMMER', care:'AQUATIC REALM',
+   quests:[
+     {id:'dogwalk', icon:'🔦', name:'OBSERVE THE ABYSS',     desc:'Watch them swim. Maintain a meaningful connection.',     xp:10,gold:5, diff:'easy'},
+     {id:'dogfeed', icon:'🐠', name:'FEED THE VOID SWIMMER', desc:'Exact amount. Not too much. The tank depends on this.',  xp:20,gold:8, diff:'easy'},
+     {id:'dogwater',icon:'🫧', name:'PURIFY THE WATERS',     desc:'Test water quality. Perform required rituals.',          xp:25,gold:12,diff:'med'},
+     {id:'dogplay', icon:'🪸', name:'DECORATE THE ABYSS',    desc:'Rearrange tank decor. They pretend not to notice.',      xp:15,gold:6, diff:'easy'},
+     {id:'dogbrush',icon:'🧹', name:'CLEANSE THE TANK',      desc:'Full tank cleaning. This is the big one. Respect it.',   xp:35,gold:18,diff:'hard'},
+   ]},
+  {id:'other', icon:'🦎', name:'OTHER',  label:'EXOTIC BEAST', care:'COMPANION CARE',
+   quests:[
+     {id:'dogwalk', icon:'🦎', name:'COMMUNE WITH THE BEAST',desc:'Spend quality time. They know you are here.',            xp:20,gold:10,diff:'easy'},
+     {id:'dogfeed', icon:'🥩', name:'RITUAL FEEDING TIME',   desc:'The correct food, the correct amount. Honor the ritual.',xp:20,gold:8, diff:'easy'},
+     {id:'dogwater',icon:'💧', name:'HYDRATION OFFERING',    desc:'Fresh water or misting. Whatever the beast requires.',   xp:15,gold:5, diff:'easy'},
+     {id:'dogplay', icon:'🌿', name:'ENRICHMENT PROTOCOL',   desc:'Stimulation provided. Boredom is the enemy.',            xp:25,gold:12,diff:'med'},
+     {id:'dogbrush',icon:'🏠', name:'HABITAT MAINTENANCE',   desc:'Clean the enclosure. A tidy lair is a happy lair.',      xp:30,gold:15,diff:'med'},
+   ]},
+];
+let selPet=PET_TYPES[0];
+
+function getPetQuests(){return(CU?.petType?PET_TYPES.find(p=>p.id===CU.petType):null)?.quests || PET_TYPES[0].quests;}
+function getPetMeta(){return CU?.petType?PET_TYPES.find(p=>p.id===CU.petType):PET_TYPES[0];}
+function getPetName(){return CU?.petName||getPetMeta().label;}
+function petQuestName(q){
+  const pn=getPetName(), pt=getPetMeta();
+  return q.name.replace(/HELLHOUND|BEAST|FAMILIAR|OVERLORD|VOID CAT|SOVEREIGN|CAT/g,pn.toUpperCase()).replace(/THE DOG/gi,pn);
+}
+function petQuestDesc(q){
+  const pn=getPetName();
+  return q.desc.replace(/hellhound|thy dog|them|the dog/gi, m => m.toLowerCase()==='thy dog'?pn.toLowerCase():m.includes('them')?m:pn);
+}
+
+let CU=null,DD={},selAv=AVATARS[0],selCls=CLASSES[0].id,cEmoji='📝',cDiff='easy';
+let sCharts=[];
+
+function xpFor(l){return l*100;}
+function totalXpFor(l){let x=0;for(let i=1;i<l;i++)x+=xpFor(i);return x;}
+function todayKey(){const d=new Date();return`${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;}
+function weekKey(){const d=new Date(),j=new Date(d.getFullYear(),0,1);return`${d.getFullYear()}-W${Math.ceil(((d-j)/86400000+j.getDay()+1)/7)}`;}
+
+// ── LOGIN ──
+function initLogin(){
+  const ap=document.getElementById('avatarPick');ap.innerHTML='';
+  AVATARS.forEach((a,i)=>{const b=document.createElement('button');b.className='av-btn'+(i===0?' sel':'');b.textContent=a;b.onclick=()=>{selAv=a;document.querySelectorAll('.av-btn').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');};ap.appendChild(b);});
+  const cp=document.getElementById('classPick');cp.innerHTML='';
+  CLASSES.forEach((c,i)=>{const b=document.createElement('button');b.className='class-btn'+(i===0?' sel':'');b.innerHTML=`<span class="class-icon">${c.icon}</span><span class="class-name">${c.name}</span><span style="font-size:7px;color:var(--dim);display:block;margin-top:2px">${c.bonus}</span>`;b.onclick=()=>{selCls=c.id;document.querySelectorAll('.class-btn').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');};cp.appendChild(b);});
+  // Pet type picker
+  const pp=document.getElementById('petTypePick');pp.innerHTML='';
+  PET_TYPES.forEach((pt,i)=>{
+    const b=document.createElement('button');
+    b.className='pet-type-btn'+(i===0?' sel':'');
+    b.innerHTML=`<span class="pet-type-icon">${pt.icon}</span><span class="pet-type-name">${pt.name}</span>`;
+    b.onclick=()=>{
+      selPet=pt;
+      document.querySelectorAll('.pet-type-btn').forEach(x=>x.classList.remove('sel'));
+      b.classList.add('sel');
+      document.getElementById('petPreview').textContent=pt.icon;
+      document.getElementById('petNameInput').placeholder=`What's their name?`;
+    };
+    pp.appendChild(b);
+  });
+  loadExisting();
+}
+function loadExisting(){
+  const keys=lsKeys('vs-profile-');
+  const ep=document.getElementById('existingProfiles'),pl=document.getElementById('profileList');
+  pl.innerHTML='';
+  if(!keys.length){ep.style.display='none';return;}
+  ep.style.display='block';
+  keys.forEach(k=>{try{const p=lsGet(k);if(!p)return;const d=document.createElement('div');d.className='profile-item';d.innerHTML=`<div class="pi-avatar">${p.avatar}</div><div class="pi-info"><div class="pi-name">${p.name}</div><div class="pi-meta">${CLASSES.find(c=>c.id===p.class)?.name||'WARRIOR'} • LVL ${p.level}</div></div><div class="pi-xp">${p.totalXp} XP</div>`;d.onclick=()=>loadProfile(p);pl.appendChild(d);}catch(e){}});
+}
+function createProfile(){
+  const name=document.getElementById('nameInput').value.trim();
+  if(!name){showToast('ERROR','Brenda says: name yourself, coward.','⚠️');return;}
+  const key='vs-profile-'+name.toLowerCase().replace(/\s+/g,'-');
+  const petName=document.getElementById('petNameInput').value.trim()||selPet.label;
+  const p={name,avatar:selAv,class:selCls,petType:selPet.id,petName,level:1,totalXp:0,gold:0,streak:0,lastPlayDate:'',weekDays:[],totalDone:0,totalRestDays:0,totalCustom:0,totalGestures:0,brendaSummons:0,achievements:[],restDaysThisWeek:0,lastRestWeek:'',restWeekDays:[],gesturesSentThisWeek:{},lastGestureWeek:'',storageKey:key,history:[]};
+  saveP(p);loadProfile(p);
+}
+// ── STORAGE (localStorage — works in any browser) ──
+function lsSet(key,val){try{localStorage.setItem(key,JSON.stringify(val));}catch(e){}}
+function lsGet(key){try{const v=localStorage.getItem(key);return v?JSON.parse(v):null;}catch(e){return null;}}
+function lsDel(key){try{localStorage.removeItem(key);}catch(e){}}
+function lsKeys(prefix){try{return Object.keys(localStorage).filter(k=>k.startsWith(prefix));}catch(e){return[];}}
+
+function saveP(p){lsSet(p.storageKey,p);}
+function savDD(p,d){lsSet('vs-daily-'+p.storageKey+'-'+todayKey(),d);}
+function loadDD_fn(p){return lsGet('vs-daily-'+p.storageKey+'-'+todayKey())||{};}
+
+function loadProfile(p){
+  CU=p;
+  const today=todayKey();
+  if(p.lastPlayDate!==today){const d=new Date();d.setDate(d.getDate()-1);const y=`${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;if(p.lastPlayDate===y)p.streak=(p.streak||0)+1;else if(!p.lastPlayDate)p.streak=0;}
+  p.lastPlayDate=today;
+  const wk=weekKey();
+  if(p.lastRestWeek!==wk){p.restDaysThisWeek=0;p.lastRestWeek=wk;p.restWeekDays=[];}
+  if(p.lastGestureWeek!==wk){p.gesturesSentThisWeek={};p.lastGestureWeek=wk;}
+  const dow=new Date().getDay();p.weekDays=p.weekDays||[];if(!p.weekDays.includes(dow))p.weekDays.push(dow);
+  saveP(p);DD=loadDD_fn(p);
+  document.getElementById('loginScreen').classList.remove('active');
+  document.getElementById('gameScreen').classList.add('active');
+  renderHUD();renderQuests();renderWeekDots();renderRestBanner();
+  scheduleBrend();
+  // Welcome from Brenda after short delay
+  setTimeout(()=>showBrend('idle'),2500);
+}
+
+function logout(){
+  CU=null;sCharts.forEach(c=>{try{c.destroy();}catch(e){}});sCharts=[];
+  dismissBrend();
+  document.getElementById('gameScreen').classList.remove('active');
+  document.getElementById('loginScreen').classList.add('active');
+  document.getElementById('nameInput').value='';
+  loadExisting();
+}
+
+// ── HUD ──
+function renderHUD(){
+  const p=CU;
+  document.getElementById('tbAvatar').textContent=p.avatar;
+  document.getElementById('tbName').textContent=p.name.toUpperCase();
+  const cls=CLASSES.find(c=>c.id===p.class);
+  document.getElementById('tbClass').textContent=`${cls?.icon} ${cls?.name}`;
+  // show pet companion in topbar title
+  if(p.petName){const petM=getPetMeta();document.getElementById('tbClass').textContent=`${cls?.icon} ${cls?.name}  •  ${petM.icon} ${p.petName}`;}
+  document.getElementById('tbLevel').textContent=p.level;
+  document.getElementById('tbGold').textContent=p.gold;
+  document.getElementById('streakNum').textContent=p.streak||0;
+  const lx=xpFor(p.level),bx=totalXpFor(p.level),cur=p.totalXp-bx;
+  document.getElementById('tbXpFill').style.width=Math.min(100,Math.round(cur/lx*100))+'%';
+  document.getElementById('levelBanner').textContent=`LEVEL ${p.level} — ${LEVEL_TITLES[Math.min(p.level,LEVEL_TITLES.length-1)]||'SUPREME'}`;
+  document.getElementById('xpDetail').textContent=`${cur} / ${lx} XP TO NEXT LEVEL`;
+}
+function renderWeekDots(){
+  const p=CU,days=['S','M','T','W','T','F','S'],wd=document.getElementById('weekDots');wd.innerHTML='';
+  days.forEach((d,i)=>{const dot=document.createElement('div');const isRest=p.restWeekDays?.includes(i);dot.className='wdot'+(isRest?' rest':p.weekDays?.includes(i)?' lit':'');dot.textContent=isRest?'🔋':d;wd.appendChild(dot);});
+}
+
+// ── REST ──
+function renderRestBanner(){
+  const p=CU,rem=2-(p.restDaysThisWeek||0),btn=document.getElementById('restBtn');
+  document.getElementById('restXpLbl').textContent=`+30 XP recovery • ${rem} rest day${rem!==1?'s':''} remaining`;
+  btn.disabled=!!DD.__rest||rem<=0;
+  btn.textContent=DD.__rest?'🔋 RESTING':rem<=0?'❌ LIMIT HIT':'🔋 REST';
+}
+function declareRest(){
+  const p=CU;if(DD.__rest||(p.restDaysThisWeek||0)>=2)return;
+  DD.__rest=true;p.restDaysThisWeek=(p.restDaysThisWeek||0)+1;p.totalRestDays=(p.totalRestDays||0)+1;
+  p.totalXp+=30;p.gold+=5;p.streak=Math.max(p.streak||0,1);
+  p.restWeekDays=p.restWeekDays||[];const dow=new Date().getDay();if(!p.restWeekDays.includes(dow))p.restWeekDays.push(dow);
+  const prev=p.level;while(p.totalXp>=totalXpFor(p.level)+xpFor(p.level))p.level++;
+  saveP(p);savDD(p,DD);
+  renderHUD();renderWeekDots();renderRestBanner();
+  showToast('🔋 RECHARGE!','Streak protected! Recovery XP awarded.','+30 XP 🪙5');
+  spawnParticles(document.getElementById('restBtn'),30);
+  setTimeout(()=>showBrend('rest'),800);
+  if(p.level>prev)setTimeout(()=>showLU(p.level),1400);
+}
+
+// ── QUESTS ──
+function renderQuests(){
+  DD=loadDD_fn(CU);
+  const c=document.getElementById('tab-quests');c.innerHTML='';
+  // inject live pet quests
+  const petQs = getPetQuests().map(q=>({...q,cat:'dog'}));
+  const allQ = QUESTS.filter(q=>q.cat!=='dog').concat(petQs);
+  const petMeta = getPetMeta();
+  CAT_META.dog = {icon:petMeta.icon, label:petMeta.care, color:'#00ff88'};
+  ['hygiene','meds','chores','dog','home'].forEach(cat=>{
+    const m=CAT_META[cat],qs=allQ.filter(q=>q.cat===cat);
+    const s=document.createElement('div');s.className='quest-section';
+    const pts=qs.filter(q=>DD[q.id]).reduce((a,q)=>a+q.xp,0),total=qs.reduce((a,q)=>a+q.xp,0);
+    s.innerHTML=`<div class="section-header"><span class="section-icon">${m.icon}</span><span class="section-title" style="color:${m.color}">${m.label}</span><span class="section-pts">${pts}/${total} XP</span></div>`;
+    const g=document.createElement('div');g.className='quest-grid';
+    qs.forEach(q=>g.appendChild(buildCard(q,!!DD[q.id],false)));
+    s.appendChild(g);c.appendChild(s);
+  });
+}
+
+function buildCard(q,done,isCustom){
+  const card=document.createElement('div');
+  card.className='quest-card'+(done?' done':'')+(isCustom?' custom-card':'');
+  const dname = q.cat==='dog' ? petQuestName(q) : q.name;
+  const ddesc = q.cat==='dog' ? petQuestDesc(q) : q.desc;
+  card.innerHTML=`<div class="quest-shine"></div>${isCustom?`<button class="quest-delete" onclick="delCustom('${q.id}',event)">✕</button>`:''}<div class="quest-top"><div class="quest-icon">${q.icon}</div><div><div class="quest-name">${dname}</div><div class="quest-desc">${ddesc}</div></div></div><div class="quest-bottom"><span class="quest-xp">+${q.xp} XP</span><span class="quest-gold">🪙${q.gold}</span><span class="quest-diff ${q.diff}">${q.diff.toUpperCase()}</span></div>`;
+  if(!done)card.onclick=()=>completeQ(q,card);
+  return card;
+}
+
+function completeQ(q,card){
+  if(DD[q.id])return;DD[q.id]=true;
+  const p=CU,cls=CLASSES.find(c=>c.id===p.class);
+  let xg=q.xp,gg=q.gold;
+  if((cls?.id==='warrior'&&q.cat==='hygiene')||(cls?.id==='necro'&&q.cat==='meds')||(cls?.id==='hunter'&&q.cat==='dog')||(cls?.id==='rogue'&&q.cat==='chores')){xg*=2;gg*=2;}
+  card.classList.add('done');card.onclick=null;spawnParticles(card,xg);
+  const prev=p.level;p.totalXp+=xg;p.gold+=gg;p.totalDone++;
+  while(p.totalXp>=totalXpFor(p.level)+xpFor(p.level))p.level++;
+  const today=todayKey();const he=p.history?.find(h=>h.date===today);
+  if(he){he.xp+=xg;he.done++;}else{p.history=p.history||[];p.history.push({date:today,xp:xg,done:1});}
+  if(p.history.length>30)p.history=p.history.slice(-30);
+  if(Object.keys(DD).filter(k=>k!=='__rest').length===1){p.streak=(p.streak||0)+1;document.getElementById('streakNum').textContent=p.streak;}
+  const na=[];ACHIEVEMENTS.forEach(a=>{if(!p.achievements?.includes(a.id)&&a.check(p,DD)){p.achievements=p.achievements||[];p.achievements.push(a.id);na.push(a);}});
+  saveP(p);savDD(p,DD);renderHUD();renderQuests();
+  showToast('☠ SLAIN!',`${q.icon} ${q.name}${xg>q.xp?' (CLASS BONUS!)':''}`,`+${xg} XP 🪙${gg}`);
+  // Brenda reacts ~40% chance
+  if(Math.random()<0.2) setTimeout(()=>showBrend('complete'),1000);
+  if(p.level>prev)setTimeout(()=>showLU(p.level),600);
+  na.forEach((a,i)=>setTimeout(()=>showToast('ACHIEVEMENT!',`${a.icon} ${a.name}`,a.desc),900+i*400));
+  // Brenda streak commentary
+  if((p.streak>0&&p.streak%3===0)&&Math.random()<0.7) setTimeout(()=>showBrend('streak',{streak:p.streak}),2200);
+}
+
+// ── CUSTOM QUESTS ──
+function renderCustomTab(){
+  const p=CU;DD=loadDD_fn(p);
+  let customs=[];try{const r=lsGet('vs-custom-'+p.storageKey);if(r)customs=r;}catch(e){}
+  const c=document.getElementById('tab-custom');c.innerHTML='';
+  const hw=document.createElement('div');hw.className='sh';hw.innerHTML=`<div class="sh-title">📅 CUSTOM QUESTS</div>`;c.appendChild(hw);
+  const g=document.createElement('div');g.className='quest-grid';
+  const add=document.createElement('div');add.className='quest-card add-card';add.innerHTML=`<div style="font-size:26px">➕</div><div style="font-size:9px;letter-spacing:2px">FORGE QUEST</div>`;add.onclick=openModal;g.appendChild(add);
+  customs.forEach(q=>g.appendChild(buildCard(q,!!DD[q.id],true)));
+  c.appendChild(g);
+  if(!customs.length){const e=document.createElement('div');e.style.cssText='text-align:center;color:var(--dim);font-size:9px;padding:24px;letter-spacing:2px;';e.textContent='NO CUSTOM QUESTS FORGED YET.';c.appendChild(e);}
+}
+function openModal(){
+  cEmoji='📝';cDiff='easy';document.getElementById('cName').value='';document.getElementById('cDesc').value='';
+  const eg=document.getElementById('emojiGrid');eg.innerHTML='';
+  C_EMOJIS.forEach(e=>{const b=document.createElement('button');b.className='emoji-btn'+(e==='📝'?' sel':'');b.textContent=e;b.onclick=()=>{cEmoji=e;document.querySelectorAll('.emoji-btn').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');};eg.appendChild(b);});
+  document.querySelectorAll('.diff-btn').forEach(b=>{b.classList.remove('sel');if(b.classList.contains('easy'))b.classList.add('sel');});
+  document.getElementById('customModal').classList.add('show');
+}
+function closeModal(){document.getElementById('customModal').classList.remove('show');}
+function selDiff(d,btn){cDiff=d;document.querySelectorAll('.diff-btn').forEach(b=>b.classList.remove('sel'));btn.classList.add('sel');}
+function saveCustomQ(){
+  const name=document.getElementById('cName').value.trim();if(!name){showToast('ERROR','Name the quest!','⚠️');return;}
+  const p=CU;let customs=[];try{const r=lsGet('vs-custom-'+p.storageKey);if(r)customs=r;}catch(e){}
+  const q={id:'c-'+Date.now(),cat:'custom',icon:cEmoji,name:name.toUpperCase(),desc:document.getElementById('cDesc').value.trim()||'A personal demon awaits.',xp:DIFF_XP[cDiff],gold:DIFF_GOLD[cDiff],diff:cDiff};
+  customs.push(q);lsSet('vs-custom-'+p.storageKey,customs);
+  p.totalCustom=(p.totalCustom||0)+1;saveP(p);closeModal();renderCustomTab();
+  showToast('QUEST FORGED!',`${q.icon} ${q.name}`,`+${q.xp} XP on completion`);
+}
+function delCustom(id,e){
+  e.stopPropagation();const p=CU;let customs=[];
+  try{const r=lsGet('vs-custom-'+p.storageKey);if(r)customs=r;}catch(e){}
+  customs=customs.filter(q=>q.id!==id);lsSet('vs-custom-'+p.storageKey,customs);renderCustomTab();
+}
+
+// ── GESTURES ──
+function renderGestures(activeType='hype'){
+  const p=CU;const c=document.getElementById('tab-gestures');c.innerHTML='';
+  let profiles=[];
+  try{const keys=lsKeys('vs-profile-');keys.forEach(k=>{try{const pr=lsGet(k);if(pr&&pr.name!==p.name)profiles.push(pr);}catch(e){}});}catch(e){}
+  const intro=document.createElement('div');intro.className='gestures-intro';
+  intro.innerHTML=`<div class="gestures-intro-title">💬 WEEKLY GESTURES</div><div class="gestures-intro-desc">Send your fellow slayers a message once per week. Copy it and send via text, Discord, carrier raven — whatever. Hype them up or taunt them gently. Brenda approves of chaos but not cruelty.</div>`;
+  c.appendChild(intro);
+  const trow=document.createElement('div');trow.className='target-row';
+  const sel=document.createElement('select');sel.className='target-select';sel.id='gestureTarget';
+  const def=document.createElement('option');def.value='';def.textContent='— Pick a target slayer —';sel.appendChild(def);
+  profiles.forEach(pr=>{const o=document.createElement('option');o.value=pr.name;o.textContent=`${pr.avatar} ${pr.name} (LVL ${pr.level})`;sel.appendChild(o);});
+  if(!profiles.length){const o=document.createElement('option');o.value='[SLAYER]';o.textContent='No other slayers found yet!';sel.appendChild(o);}
+  trow.innerHTML=`<span style="font-size:10px;color:var(--dim);letter-spacing:1px">▶ TARGET:</span>`;trow.appendChild(sel);c.appendChild(trow);
+  const used=Object.keys(p.gesturesSentThisWeek||{}).length;
+  const wl=document.createElement('div');wl.className='weekly-limit';wl.innerHTML=`💬 Gestures sent this week: <span style="color:var(--red)">${used}</span> — resets every Monday`;c.appendChild(wl);
+  const gt=document.createElement('div');gt.className='gesture-tabs';
+  [{key:'hype',label:'🎉 HYPE'},{key:'taunt',label:'😈 TAUNT'},{key:'rest',label:'🔋 SOLIDARITY'},{key:'brag',label:'👑 BRAG'}].forEach(({key,label})=>{
+    const b=document.createElement('button');b.className='gtab'+(key===activeType?' active':'');b.textContent=label;b.onclick=()=>renderGestures(key);gt.appendChild(b);});
+  c.appendChild(gt);
+  const grid=document.createElement('div');grid.className='gesture-grid';
+  GESTURES[activeType].forEach((g,idx)=>{
+    const card=document.createElement('div');card.className='gesture-card';
+    const tl={hype:'HYPE',taunt:'PLAYFUL TAUNT',rest:'SOLIDARITY',brag:'BRAG ALERT'};
+    const tc={hype:'hype',taunt:'taunt',rest:'rest',brag:'brag'};
+    card.innerHTML=`<span class="gesture-emoji">${g.emoji}</span><span class="gesture-type ${tc[activeType]}">${tl[activeType]}</span><div class="gesture-msg">${g.msg.replace('{streak}',CU?.streak||0)}</div><button class="btn-copy" id="gc-${idx}" onclick="copyGesture(${idx},'${activeType}')">📋 COPY & SEND</button>`;
+    grid.appendChild(card);});
+  c.appendChild(grid);
+}
+function copyGesture(idx,type){
+  const p=CU,wk=weekKey();
+  if(p.lastGestureWeek!==wk){p.gesturesSentThisWeek={};p.lastGestureWeek=wk;}
+  const targetName=document.getElementById('gestureTarget')?.value||'[SLAYER]';
+  let msg=GESTURES[type][idx].msg;
+  msg=msg.replace(/{name}/g,targetName).replace(/{streak}/g,p.streak||0);
+  try{
+    navigator.clipboard.writeText(msg);
+    const btn=document.getElementById(`gc-${idx}`);if(btn){btn.textContent='✓ COPIED!';btn.classList.add('copied');setTimeout(()=>{btn.textContent='📋 COPY & SEND';btn.classList.remove('copied');},2000);}
+    if(targetName)p.gesturesSentThisWeek[targetName+'-'+type+'-'+idx]=true;
+    p.totalGestures=(p.totalGestures||0)+1;
+    const na=[];ACHIEVEMENTS.forEach(a=>{if(!p.achievements?.includes(a.id)&&a.check(p,DD)){p.achievements=p.achievements||[];p.achievements.push(a.id);na.push(a);}});
+    saveP(p);
+    showToast('GESTURE COPIED!',targetName?`Sending to ${targetName}`:'Ready to paste!','Paste it. Unleash chaos. 😈');
+    na.forEach((a,i)=>setTimeout(()=>showToast('ACHIEVEMENT!',`${a.icon} ${a.name}`,a.desc),700+i*400));
+  }catch(e){showToast('COPY FAILED','Manually copy the message text','📋');}
+}
+
+// ── STATS ──
+function renderStats(){
+  const p=CU;sCharts.forEach(c=>{try{c.destroy();}catch(e){}});sCharts=[];
+  const c=document.getElementById('tab-stats');c.innerHTML='';
+  let customs=0;try{const r=lsGet('vs-custom-'+p.storageKey);if(r)customs=r.length;}catch(e){}
+  const sg=document.createElement('div');sg.className='stats-grid';
+  [{v:p.totalDone||0,l:'QUESTS SLAIN'},{v:p.totalXp||0,l:'TOTAL XP'},{v:p.gold||0,l:'🪙 GOLD'},{v:p.streak||0,l:'🔥 STREAK'},{v:p.totalRestDays||0,l:'🔋 REST DAYS'},{v:p.totalGestures||0,l:'💬 GESTURES'}].forEach(({v,l})=>{const card=document.createElement('div');card.className='stat-card';card.innerHTML=`<span class="stat-big">${v}</span><span class="stat-lbl">${l}</span>`;sg.appendChild(card);});c.appendChild(sg);
+  const hist=p.history||[];
+  if(hist.length){
+    const xpC=document.createElement('div');xpC.className='chart-card';xpC.innerHTML=`<div class="chart-title">📈 XP EARNED — LAST ${Math.min(hist.length,14)} DAYS</div><div class="chart-wrap"><canvas id="xpChart"></canvas></div>`;c.appendChild(xpC);
+    const dC=document.createElement('div');dC.className='chart-card';dC.innerHTML=`<div class="chart-title">☠ QUESTS SLAIN — LAST ${Math.min(hist.length,14)} DAYS</div><div class="chart-wrap"><canvas id="doneChart"></canvas></div>`;c.appendChild(dC);
+    setTimeout(()=>{
+      const rec=hist.slice(-14),labels=rec.map(h=>{const d=h.date.split('-');return`${parseInt(d[1])+1}/${d[2]}`;});
+      const cfg={responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{color:'#404070',font:{size:8}},grid:{color:'rgba(255,255,255,0.03)'}},y:{ticks:{color:'#404070',font:{size:8}},grid:{color:'rgba(255,255,255,0.03)'}}}};
+      sCharts.push(new Chart(document.getElementById('xpChart').getContext('2d'),{type:'bar',data:{labels,datasets:[{data:rec.map(h=>h.xp),backgroundColor:'rgba(255,34,68,0.5)',borderColor:'rgba(255,34,68,0.9)',borderWidth:1,borderRadius:3}]},options:cfg}));
+      sCharts.push(new Chart(document.getElementById('doneChart').getContext('2d'),{type:'line',data:{labels,datasets:[{data:rec.map(h=>h.done),fill:true,backgroundColor:'rgba(157,0,255,0.15)',borderColor:'rgba(157,0,255,0.9)',borderWidth:2,tension:0.4,pointBackgroundColor:'rgba(157,0,255,0.9)',pointRadius:4}]},options:cfg}));
+    },60);
+  }else{const e=document.createElement('div');e.style.cssText='text-align:center;color:var(--dim);font-size:9px;padding:40px;letter-spacing:2px;';e.textContent='SLAY QUESTS TO UNLOCK STATS CHARTS.';c.appendChild(e);}
+}
+
+// ── LEADERBOARD ──
+function renderLeaderboard(){
+  const list=document.getElementById('lbList');list.innerHTML='';
+  const keys=lsKeys('vs-profile-');
+  if(!keys.length){list.innerHTML='<div style="text-align:center;color:var(--dim);padding:20px;font-size:9px;letter-spacing:2px">No other slayers found yet. Share the game!</div>';return;}
+  const profiles=[];keys.forEach(k=>{try{const p=lsGet(k);if(p)profiles.push(p);}catch(e){}});
+  profiles.sort((a,b)=>(b.totalXp||0)-(a.totalXp||0));
+  profiles.forEach((p,i)=>{const isMe=p.name===CU?.name;const rc=i===0?'gr':i===1?'sr':i===2?'br':'';const re=i===0?'🥇':i===1?'🥈':i===2?'🥉':`#${i+1}`;const cls=CLASSES.find(c=>c.id===p.class);const row=document.createElement('div');row.className='lb-row'+(isMe?' me':'');row.innerHTML=`<div class="lb-rank ${rc}">${re}</div><div class="lb-av">${p.avatar}</div><div class="lb-info"><div class="lb-name">${p.name}${isMe?' <span style="color:var(--red);font-size:7px">(YOU)</span>':''}</div><div class="lb-class">${cls?.icon} ${cls?.name}</div></div><div style="text-align:right"><div style="font-family:Orbitron,sans-serif;font-weight:700;font-size:12px;color:var(--gold)">${p.totalXp||0} XP</div><div style="font-size:8px;color:var(--dim)">LVL ${p.level} • 🔥${p.streak||0}</div></div>`;list.appendChild(row);});
+}
+
+// ── ACHIEVEMENTS ──
+function renderAchievements(){
+  const p=CU,g=document.getElementById('achGrid');g.innerHTML='';
+  ACHIEVEMENTS.forEach(a=>{const u=p.achievements?.includes(a.id);const c=document.createElement('div');c.className='ach-card'+(u?' unlocked':'');c.innerHTML=`<span class="ach-icon">${a.icon}</span><div class="ach-name">${a.name}</div><div class="ach-desc">${a.desc}</div>`;g.appendChild(c);});
+}
+
+// ── TABS ──
+function showTab(tab,btn){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));btn.classList.add('active');
+  ['quests','custom','gestures','stats','leaderboard','achievements'].forEach(t=>document.getElementById('tab-'+t).style.display=t===tab?'block':'none');
+  if(tab==='leaderboard')renderLeaderboard();
+  if(tab==='achievements')renderAchievements();
+  if(tab==='stats')renderStats();
+  if(tab==='custom')renderCustomTab();
+  if(tab==='gestures')renderGestures('hype');
+  if(tab==='quests'){renderQuests();renderRestBanner();}
+}
+
+// ── FX ──
+function spawnParticles(card,xp){
+  const rect=card.getBoundingClientRect(),cx=rect.left+rect.width/2,cy=rect.top+rect.height/2;
+  const em=['💀','⚡','🔥','☠️','💫','🌟'];
+  for(let i=0;i<8;i++){const p=document.createElement('div');p.className='particle';p.textContent=em[Math.floor(Math.random()*em.length)];p.style.cssText=`left:${cx+(-60+Math.random()*120)}px;top:${cy}px;--rot:${-30+Math.random()*60}deg;font-size:${14+Math.random()*10}px;`;document.body.appendChild(p);setTimeout(()=>p.remove(),1300);}
+  const xe=document.createElement('div');xe.className='particle';xe.textContent=`+${xp}XP`;xe.style.cssText=`left:${cx}px;top:${cy-18}px;--rot:0deg;color:#ff2244;font-size:16px;font-family:Orbitron,sans-serif;font-weight:900;`;document.body.appendChild(xe);setTimeout(()=>xe.remove(),1300);
+}
+function showLU(level){
+  document.getElementById('luLevel').textContent=level;document.getElementById('luSub').textContent=LEVEL_TITLES[Math.min(level,LEVEL_TITLES.length-1)]||'SUPREME';
+  document.getElementById('luOverlay').classList.add('show');
+  for(let i=0;i<22;i++)setTimeout(()=>{const p=document.createElement('div');p.className='particle';const e=['💀','🔥','⚡','☠️','👑','💀'];p.textContent=e[Math.floor(Math.random()*e.length)];p.style.cssText=`left:${Math.random()*innerWidth}px;top:${innerHeight*.4+Math.random()*100}px;--rot:${-45+Math.random()*90}deg;font-size:${16+Math.random()*18}px`;document.body.appendChild(p);setTimeout(()=>p.remove(),1400);},i*55);
+  setTimeout(()=>showBrend('levelup',{level}),1200);
+}
+function closeLU(){document.getElementById('luOverlay').classList.remove('show');}
+function showToast(title,body,xp=''){const t=document.createElement('div');t.className='toast';t.innerHTML=`<div class="toast-title">${title}</div><div class="toast-body">${body}</div>${xp?`<div class="toast-xp">${xp}</div>`:''}`;document.getElementById('toasts').appendChild(t);setTimeout(()=>{t.classList.add('out');setTimeout(()=>t.remove(),350);},2800);}
+
+// ── BRENDA SUMMON TRACKING ──
+const origSummon = summonBrend;
+window.summonBrend = function(){
+  if(CU){CU.brendaSummons=(CU.brendaSummons||0)+1;saveP(CU);const na=[];ACHIEVEMENTS.forEach(a=>{if(!CU.achievements?.includes(a.id)&&a.check(CU,DD)){CU.achievements=CU.achievements||[];CU.achievements.push(a.id);na.push(a);}});na.forEach((a,i)=>setTimeout(()=>showToast('ACHIEVEMENT!',`${a.icon} ${a.name}`,a.desc),1200+i*400));}
+  showBrend('idle');
+};
+
+initLogin();
+</script>
+</body>
+</html>
